@@ -1,0 +1,522 @@
+<html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Space Explorers: Moon and Mars (v7 - 5-Question Quiz)</title>
+<style>
+  /* ========= BASE ========= */
+  :root{
+    --space-1:#0b0f29; --space-2:#1c1f3a; --ink:#f5f5f5;
+    --gold:#ffd966; --sky:#4fc3f7; --rose:#ff80ab; --mars:#ff7043;
+    --green:#8bc34a; /* New color for the quiz */
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family: "Poppins", system-ui, sans-serif;
+    color:var(--ink);
+    background: radial-gradient(circle at 20% 0%, #10163a, #0b0f29 40%, #070b20 100%);
+    overflow-x:hidden;
+  }
+  header{
+    padding:28px 20px;
+    background: linear-gradient(90deg,#252a50,#1a1847);
+    border-bottom:3px solid var(--gold);
+    text-align:center; position:relative;
+    box-shadow:0 0 24px rgba(255,255,255,.15);
+  }
+  header h1{margin:0; color:var(--gold); text-shadow:0 0 14px var(--gold); font-size:clamp(1.8rem,3vw,2.8rem)}
+  header p{margin:.4rem 0 0; color:var(--sky)}
+  main{max-width:1100px; margin:0 auto; padding:28px 16px}
+
+  section.card{
+    background: rgba(255,255,255,.06);
+    border:1px solid rgba(255,255,255,.1);
+    border-radius:14px; padding:22px; margin:28px 0;
+    box-shadow:0 8px 24px rgba(0,0,0,.25);
+  }
+  h2{
+    display:inline-block; padding-bottom:6px; margin:0 0 14px;
+    color:var(--gold); border-bottom:2px solid var(--gold);
+    text-shadow:0 0 8px var(--gold);
+  }
+  p{line-height:1.7; text-align:justify}
+
+  /* ========= BUTTONS ========= */
+  .btn{
+    background:var(--sky); color:#0b0f29; border:none;
+    padding:10px 16px; font-weight:700; border-radius:10px; cursor:pointer;
+    transition:.25s transform,.25s box-shadow,.25s background;
+  }
+  .btn:hover{transform:scale(1.04); background:var(--rose); color:white; box-shadow:0 0 18px var(--rose)}
+  .btn-ghost{
+    background:transparent; 
+    color:var(--gold); 
+    border:1px solid var(--gold);
+  }
+  .btn-ghost:hover{
+    background:var(--gold); 
+    color:var(--space-1);
+    box-shadow:0 0 18px var(--gold);
+  }
+
+  .row{display:flex; flex-wrap:wrap; gap:20px; align-items:center; justify-content:center}
+
+  /* ========= SPINNING PLANETS (no changes) ========= */
+  .orb{
+    position:relative; width:min(360px,90vw); aspect-ratio:1/1; margin:10px auto 16px;
+    display:grid; place-items:center;
+  }
+  .planet{
+    width:70%; aspect-ratio:1/1; border-radius:50%;
+    background:radial-gradient(circle at 35% 35%, #ffffff 0%, #cfcfd0 8%, #7f7f83 35%, #5e6275 60%, #2f344a 100%);
+    box-shadow:inset 18px -18px 40px rgba(0,0,0,.5), 0 0 40px rgba(255,255,255,.15);
+    position:relative; overflow:hidden;
+    animation:spin 18s linear infinite;
+  }
+  .planet::after{
+    content:""; position:absolute; inset:-20% -20%;
+    background:
+      radial-gradient(circle at 25% 40%, rgba(0,0,0,.25) 0 24%, transparent 26%) ,
+      radial-gradient(circle at 70% 55%, rgba(0,0,0,.22) 0 20%, transparent 22%),
+      radial-gradient(circle at 45% 75%, rgba(0,0,0,.18) 0 14%, transparent 16%);
+    filter:blur(2px);
+    animation:drift 28s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes drift{to{transform:translateX(-6%) translateY(4%)}}
+
+  .planet.mars{
+    background:radial-gradient(circle at 35% 35%, #ffd2b9 0%, #ffb18f 18%, #ff8f6b 38%, #e0704e 58%, #9d3f27 100%);
+    box-shadow:inset 22px -22px 44px rgba(0,0,0,.55), 0 0 40px rgba(255,112,67,.26);
+  }
+  .planet.mars::after{
+    background:
+      radial-gradient(circle at 32% 45%, rgba(100,40,20,.45) 0 22%, transparent 24%) ,
+      radial-gradient(circle at 68% 60%, rgba(100,40,20,.38) 0 18%, transparent 20%),
+      radial-gradient(circle at 52% 78%, rgba(120,50,28,.32) 0 16%, transparent 18%);
+  }
+  .ring{
+    position:absolute; width:115%; height:115%;
+    border:2px dashed rgba(255,217,102,.35); border-radius:50%;
+    transform:rotateX(70deg); filter:blur(.6px); animation:orbit 10s linear infinite reverse;
+  }
+  @keyframes orbit{to{transform:rotateX(70deg) rotate(360deg)}}
+
+  /* ========= TIMELINE (no changes) ========= */
+  .timeline{
+    margin-top:10px; display:grid; gap:14px;
+  }
+  .years{
+    display:flex; flex-wrap:wrap; gap:10px; justify-content:center;
+  }
+  .chip{
+    padding:8px 12px; border-radius:999px; font-weight:700;
+    background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.2); cursor:pointer;
+    transition:.2s;
+  }
+  .chip:hover{transform:translateY(-2px); box-shadow:0 0 14px rgba(255,255,255,.2)}
+  .chip.active{background:var(--gold); color:#1a1847; border-color:transparent; box-shadow:0 0 16px var(--gold)}
+  
+  .panel{
+    background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12);
+    border-radius:12px; padding:16px; min-height:110px; text-align:left;
+  }
+  .panel h3{margin:0 0 6px; color:var(--gold)}
+  .panel p{margin:.2rem 0}
+  .tag{display:inline-block; padding:2px 8px; border:1px solid currentColor; border-radius:999px; font-size:.8rem; margin-right:8px}
+
+  /* ========= TABLE (no changes) ========= */
+  table{width:100%; border-collapse:collapse; margin-top:10px}
+  th,td{border:1px solid var(--gold); padding:10px}
+  th{background:#252a50; color:var(--gold)}
+
+  /* ========= QUIZ STYLES (Adjusted) ========= */
+  #quiz-container{
+    min-height:200px;
+    display:grid; place-items:center;
+    text-align:center;
+  }
+  .question-text{
+    font-size:1.4rem; font-weight:600; margin-bottom:15px;
+    color:var(--sky);
+  }
+  .options-container{
+    display:flex; flex-direction:column; gap:10px; width:100%; max-width:400px;
+    margin-bottom:20px;
+  }
+  .option-btn{
+    padding:12px; border:1px solid var(--ink); border-radius:8px;
+    background:rgba(255,255,255,.1); color:var(--ink);
+    font-weight:500; cursor:pointer; text-align:left;
+    transition:.2s background;
+  }
+  .option-btn:hover:not(:disabled){
+    background:rgba(255,255,255,.2);
+  }
+  .option-btn.correct{
+    background:var(--green); 
+    border-color:var(--green);
+    color:var(--space-1);
+    font-weight:700;
+  }
+  .option-btn.incorrect{
+    background:var(--rose); 
+    border-color:var(--rose);
+    color:white;
+    font-weight:700;
+  }
+  #quiz-result{
+    font-size:1.5rem; font-weight:700; margin-top:20px;
+    color:var(--gold);
+  }
+  /* ========= FOOTER (no changes) ========= */
+  footer{background:#252a50; border-top:3px solid var(--gold); text-align:center; padding:14px; color:var(--gold)}
+
+  /* ========= RESPONSIVE (no changes) ========= */
+  @media (max-width:620px){
+    .panel{min-height:auto}
+    .planet{width:78%}
+    .option-btn{text-align:center}
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1>🌕 Space Explorers: Moon & Mars 🔴</h1>
+    <p>Spin the planets, explore the timeline, and discover fun facts</p>
+  </header>
+
+  <main>
+    <section class="card" aria-labelledby="ttl-luna">
+      <h2 id="ttl-luna">Missions to the Moon 🌓</h2>
+      <div class="orb" aria-hidden="true">
+        <div class="planet" title="The Moon spinning (animation)"></div>
+      </div>
+      <div class="timeline" id="tl-luna">
+        <div class="years" role="tablist" aria-label="Moon Timeline">
+          <button class="chip active" role="tab" aria-selected="true" data-year="1966">1966</button>
+          <button class="chip" role="tab" aria-selected="false" data-year="1969">1969</button>
+          <button class="chip" role="tab" aria-selected="false" data-year="2019">2019</button>
+          <button class="chip" role="tab" aria-selected="false" data-year="Futuro">Future</button>
+        </div>
+        <div class="panel" role="tabpanel" aria-live="polite">
+          </div>
+        <div class="row">
+          <button class="btn" id="dato-luna">💫 Fun Fact</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="ttl-marte">
+      <h2 id="ttl-marte">Missions to Mars 🔴</h2>
+      <div class="orb" aria-hidden="true">
+        <div class="planet mars" title="Mars spinning (animation)"></div>
+      </div>
+      <div class="timeline" id="tl-marte">
+        <div class="years" role="tablist" aria-label="Mars Timeline">
+          <button class="chip active" role="tab" aria-selected="true" data-year="1976">1976</button>
+          <button class="chip" role="tab" aria-selected="false" data-year="2012">2012</button>
+          <button class="chip" role="tab" aria-selected="false" data-year="2021">2021</button>
+          <button class="chip" role="tab" aria-selected="false" data-year="2021CN">2021 🇨🇳</button>
+        </div>
+        <div class="panel" role="tabpanel" aria-live="polite">
+          </div>
+        <div class="row">
+          <button class="btn" id="dato-marte">💡 Fun Fact</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="ttl-quiz">
+      <h2 id="ttl-quiz">🚀 Exploration Challenge</h2>
+      <p style="text-align:center; margin-bottom:20px;">Test your knowledge about the Moon and Mars with 5 questions!</p>
+      
+      <div id="quiz-container">
+        </div>
+
+      <div class="row">
+        <button class="btn" id="quiz-next" style="display:none; width:auto;">Next Question</button>
+        <button class="btn" id="quiz-restart" style="display:none; width:auto;">Restart Quiz</button>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="ttl-comp">
+      <h2 id="ttl-comp">🌠 Quick Comparison</h2>
+      <table>
+        <tr><th>Feature</th><th>🌕 Moon</th><th>🔴 Mars</th></tr>
+        <tr><td>Distance to Earth</td><td>384,000 km</td><td>~225 million km</td></tr>
+        <tr><td>First Successful Landing</td><td>1966 (Luna 9)</td><td>1976 (Viking 1)</td></tr>
+        <tr><td>Human Presence</td><td>Yes (Apollo)</td><td>No (robots only)</td></tr>
+        <tr><td>Key Missions</td><td>Apollo 11, Chang’e 4, Artemis</td><td>Viking, Curiosity, Perseverance/Ingenuity, Tianwen-1</td></tr>
+      </table>
+    </section>
+  </main>
+
+  <footer>
+    Educational Site “Space Explorers” • Based on real missions (NASA / ESA / CNSA)
+  </footer>
+
+  <script>
+    /* ===== Site Data (Translated) ===== */
+    const dataLuna = {
+      "1966":{ 
+        titulo:"1966 — Luna 9 (USSR)", 
+        chips:["Robotic","First soft landing"], 
+        texto:[
+          "First spacecraft to land softly on the lunar surface.",
+          "Sent the first photos taken from the Moon."
+        ]
+      },
+      "1969":{ 
+        titulo:"1969 — Apollo 11 (NASA)", 
+        chips:["Crewed","First humans"], 
+        texto:[
+          "Neil Armstrong and Buzz Aldrin walked on the Moon.",
+          "Collected samples and deployed scientific instruments."
+        ]
+      },
+      "2019":{ 
+        titulo:"2019 — Chang’e 4 (China)", 
+        chips:["Robotic","Far side"], 
+        texto:[
+          "First landing on the far side of the Moon.",
+          "The Yutu-2 rover explores subsurface materials."
+        ]
+      },
+      "Futuro":{ 
+        titulo:"Future — Artemis III (NASA)", 
+        chips:["Crewed","Human return"], 
+        texto:[
+          "Will return astronauts to the lunar surface.",
+          "Includes the first woman to walk on the Moon."
+        ]
+      }
+    };
+    const dataMarte = {
+      "1976":{ 
+        titulo:"1976 — Viking 1 & 2 (NASA)", 
+        chips:["Landing","Search for life"], 
+        texto:[
+          "First successful landings on Mars.",
+          "Analyzed the soil and sent detailed images."
+        ]
+      },
+      "2012":{ 
+        titulo:"2012 — Curiosity (NASA)", 
+        chips:["Rover","Habitability"], 
+        texto:[
+          "Demonstrated that Mars once had liquid water.",
+          "Studies rocks and climate in Gale Crater."
+        ]
+      },
+      "2021":{ 
+        titulo:"2021 — Perseverance + Ingenuity (NASA)", 
+        chips:["Rover","Helicopter"], 
+        texto:[
+          "Searches for signs of past life and stores samples.",
+          "Ingenuity performed the first controlled flights on another planet."
+        ]
+      },
+      "2021CN":{ 
+        titulo:"2021 — Tianwen-1 / Zhurong (CNSA, China)", 
+        chips:["Orbiter + Lander","Rover"], 
+        texto:[
+          "First Chinese mission to successfully orbit and land.",
+          "Zhurong studied Martian climate and soil."
+        ]
+      }
+    };
+
+    /* ===== UI Utilities (no changes in functionality) ===== */
+    function renderPanel(container, payload){
+      const panel = container.querySelector(".panel");
+      let chipsHTML = payload.chips.map(c => `<span class="tag">${c}</span>`).join("");
+      panel.innerHTML = `
+        <h3>${payload.titulo}</h3>
+        <div style="margin:6px 0 10px">${chipsHTML}</div>
+        ${payload.texto.map(t => `<p>${t}</p>`).join("")}
+      `;
+    }
+
+    /* ===== Timeline Logic (no changes in functionality) ===== */
+    function setupTimeline(rootId, dataset){
+      const root = document.getElementById(rootId);
+      const chips = root.querySelectorAll(".chip");
+      const panel = root.querySelector(".panel");
+      const panelId = "panel-" + rootId; 
+      panel.id = panelId;
+
+      chips.forEach(btn=>{
+        const btnId = "btn-" + rootId + "-" + btn.dataset.year;
+        btn.id = btnId;
+        btn.setAttribute("aria-controls", panelId); 
+
+        btn.addEventListener("click", ()=>{
+          chips.forEach(b=>{ b.classList.remove("active"); b.setAttribute("aria-selected","false"); });
+          btn.classList.add("active"); btn.setAttribute("aria-selected","true");
+          panel.setAttribute("aria-labelledby", btn.id); 
+          renderPanel(root, dataset[btn.dataset.year]);
+          root.querySelector(".panel").animate([{transform:"scale(1)"},{transform:"scale(1.02)"},{transform:"scale(1)"}],{duration:250});
+        });
+      });
+      
+      const activeBtn = root.querySelector(".chip.active");
+      activeBtn.setAttribute("aria-selected", "true");
+      panel.setAttribute("aria-labelledby", activeBtn.id);
+      renderPanel(root, dataset[activeBtn.dataset.year]);
+    }
+
+    /* ===== Interactive Quiz Logic (Questions and Text Translated) ===== */
+    const quizQuestions = [
+      {
+        question: "Which NASA mission placed the first humans on the Moon?",
+        options: ["Viking 1", "Artemis", "Apollo 11", "Curiosity"],
+        answer: "Apollo 11"
+      },
+      {
+        question: "What is the largest volcano in the Solar System, located on Mars?",
+        options: ["Mount Everest", "Olympus Mons", "Mount Fuji", "Mount Kilauea"],
+        answer: "Olympus Mons"
+      },
+      {
+        question: "Which country was the first to land a spacecraft on the Moon's far side (Chang'e 4)?",
+        options: ["Russia (USSR)", "United States (NASA)", "China (CNSA)", "Europe (ESA)"],
+        answer: "China (CNSA)"
+      },
+      {
+        question: "What is the primary goal of NASA's future Artemis III mission?",
+        options: ["To orbit Jupiter", "To land on Mars' far side", "To return astronauts to the Moon", "To study the Sun"],
+        answer: "To return astronauts to the Moon"
+      },
+      {
+        question: "What was the main achievement of the Viking 1 and 2 missions in 1976?",
+        options: ["Sending the first photos of the Moon", "First successful landings on Mars", "Performing the first flight on another planet", "Demonstrating Venus' habitability"],
+        answer: "First successful landings on Mars"
+      }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let answered = false;
+    
+    const quizContainer = document.getElementById('quiz-container');
+    const nextButton = document.getElementById('quiz-next');
+    const restartButton = document.getElementById('quiz-restart');
+
+    function loadQuestion() {
+      answered = false;
+      const q = quizQuestions[currentQuestionIndex];
+      // Updated Spanish text to English: "Pregunta X de Y" to "Question X of Y"
+      const questionLabel = `Question ${currentQuestionIndex + 1} of ${quizQuestions.length}: `;
+
+      let optionsHTML = q.options.map((opt, index) => 
+        `<button class="option-btn" data-option="${opt}">${opt}</button>`
+      ).join('');
+
+      quizContainer.innerHTML = `
+        <div style="width:100%;">
+          <p class="question-text">${questionLabel} ${q.question}</p>
+          <div class="options-container">
+            ${optionsHTML}
+          </div>
+        </div>
+      `;
+      
+      nextButton.style.display = 'none';
+      restartButton.style.display = 'none';
+      addOptionListeners();
+    }
+
+    function addOptionListeners() {
+      document.querySelectorAll('.option-btn').forEach(btn => {
+        btn.addEventListener('click', handleAnswer);
+      });
+    }
+
+    function handleAnswer(event) {
+      if (answered) return;
+      answered = true;
+
+      const selectedOption = event.target;
+      const selectedAnswer = selectedOption.dataset.option;
+      const correctAnswer = quizQuestions[currentQuestionIndex].answer;
+
+      document.querySelectorAll('.option-btn').forEach(btn => {
+        btn.disabled = true; 
+        if (btn.dataset.option === correctAnswer) {
+          btn.classList.add('correct');
+        } else if (btn.dataset.option === selectedAnswer) {
+          btn.classList.add('incorrect');
+        }
+      });
+
+      if (selectedAnswer === correctAnswer) {
+        score++;
+      }
+
+      // Updated Spanish text to English: "Mostrar el botón Siguiente o Reiniciar"
+      if (currentQuestionIndex < quizQuestions.length - 1) {
+        nextButton.style.display = 'block';
+        nextButton.textContent = 'Next Question';
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      // Updated Spanish text to English
+      quizContainer.innerHTML = `
+        <div id="quiz-result">
+          Mission Complete! 🎉<br>
+          You got ${score} out of ${quizQuestions.length} correct.
+        </div>
+      `;
+      nextButton.style.display = 'none';
+      restartButton.style.display = 'block';
+      restartButton.textContent = 'Restart Quiz';
+    }
+    
+    function nextQuestion() {
+      currentQuestionIndex++;
+      loadQuestion();
+    }
+
+    function restartQuiz() {
+      currentQuestionIndex = 0;
+      score = 0;
+      loadQuestion();
+    }
+
+    nextButton.addEventListener('click', nextQuestion);
+    restartButton.addEventListener('click', restartQuiz);
+
+
+    /* ===== Initialization and Fun Facts (Translated) ===== */
+    setupTimeline("tl-luna",  dataLuna);
+    setupTimeline("tl-marte", dataMarte);
+    loadQuestion(); // Start the game
+    
+    const lunaFacts = [
+      "🌙 The Apollo footprints are still visible: there's no wind to erase them.",
+      "🌕 The Moon always shows the same side to Earth.",
+      "🛰 Apollo reflectors allow its distance to be measured with lasers."
+    ];
+    const marteFacts = [
+      "🔴 Olympus Mons is the largest volcano in the Solar System.",
+      "🚁 Ingenuity performed the first controlled flights on another planet.",
+      "🧪 Perchlorates exist in the Martian soil, detected by missions like Viking."
+    ];
+    document.getElementById("dato-luna").textContent = "💫 Fun Fact";
+    document.getElementById("dato-marte").textContent = "💡 Fun Fact";
+    
+    document.getElementById("dato-luna").addEventListener("click", ()=>{
+      alert(lunaFacts[Math.floor(Math.random()*lunaFacts.length)]);
+    });
+    document.getElementById("dato-marte").addEventListener("click", ()=>{
+      alert(marteFacts[Math.floor(Math.random()*marteFacts.length)]);
+    });
+
+  </script>
+</body>
+</html>
